@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lanternfall — The Keeper's Duel</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: radial-gradient(1200px 700px at 50% -10%, #2b4a7a 0%, #16283f 45%, #0a1424 100%);
+    color: #f3e9d2; min-height: 100vh; overflow-x: hidden;
+  }
+  #sea { position: fixed; inset: auto 0 0 0; height: 120px; pointer-events: none;
+    background: repeating-linear-gradient(175deg, rgba(120,190,230,.10) 0 3px, transparent 3px 26px); }
+  .beam { position: fixed; top: -40px; width: 340px; height: 560px; pointer-events: none; opacity: .20;
+    background: linear-gradient(to bottom, #ffe9a8, transparent 85%);
+    clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); }
+  #beamL { left: 6%; transform: rotate(14deg); } #beamR { right: 6%; transform: rotate(-14deg); }
+  #wrap { max-width: 1180px; margin: 0 auto; padding: 18px 20px 30px; position: relative; }
+  h1 { text-align: center; font-size: 44px; letter-spacing: 6px; color: #ffd98a;
+       text-shadow: 0 0 24px rgba(255,190,80,.45); }
+  .sub { text-align: center; color: #b9cbe4; font-style: italic; margin: 4px 0 14px; font-size: 16px; }
+  .fighter { display: flex; align-items: center; gap: 16px; background: rgba(10,22,40,.72);
+    border: 1px solid #3d5a80; border-radius: 16px; padding: 10px 18px; }
+  .face { font-size: 44px; width: 64px; height: 64px; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #33507a, #14263f); border-radius: 50%;
+    border: 2px solid #ffd98a; flex: none; }
+  .who { min-width: 210px; } .who b { font-size: 20px; color: #ffe9b8; }
+  .who span { display: block; color: #9db6d6; font-size: 13px; font-style: italic; }
+  .bar { flex: 1; height: 22px; background: #0c1a2e; border: 1px solid #3d5a80; border-radius: 11px; overflow: hidden; }
+  .bar i { display: block; height: 100%; transition: width .5s;
+    background: linear-gradient(90deg, #e2574c, #f2a65a); }
+  .bar.mine i { background: linear-gradient(90deg, #3fae7a, #a8d86e); }
+  .hp { font-size: 22px; font-weight: bold; min-width: 92px; text-align: right; }
+  .shield { color: #8fd0f2; font-size: 15px; min-width: 76px; }
+  #table { text-align: center; margin: 14px 0 6px; min-height: 118px; }
+  #played { display: flex; justify-content: center; gap: 14px; min-height: 96px; }
+  #msg { font-size: 19px; color: #ffd98a; min-height: 26px; margin-top: 8px; }
+  #log { color: #9db6d6; font-size: 14px; min-height: 20px; font-style: italic; }
+  .hand { display: flex; justify-content: center; gap: 14px; margin: 12px 0; flex-wrap: wrap; }
+  .card { width: 158px; height: 222px; border-radius: 14px; padding: 12px; position: relative;
+    background: linear-gradient(160deg, #fdf6e0, #f0dfba); color: #2c2118; cursor: pointer;
+    border: 3px solid #b98a3e; box-shadow: 0 10px 24px rgba(0,0,0,.5);
+    transition: transform .15s, box-shadow .15s; user-select: none; }
+  .card:hover { transform: translateY(-12px) rotate(-1deg); box-shadow: 0 18px 32px rgba(0,0,0,.6); }
+  .card.dim { opacity: .45; cursor: not-allowed; } .card.dim:hover { transform: none; }
+  .card .cost { position: absolute; top: -12px; left: -12px; width: 38px; height: 38px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe9a8, #e8a33d); border: 2px solid #8a5c14;
+    display: grid; place-items: center; font-weight: bold; font-size: 19px; color: #4a2f05; }
+  .card .suit { font-size: 40px; text-align: center; margin-top: 8px; }
+  .card h3 { text-align: center; font-size: 18px; margin: 4px 0 8px; }
+  .card p { font-size: 14.5px; line-height: 1.35; text-align: center; color: #55432c; }
+  .card .key { position: absolute; bottom: 8px; right: 10px; color: #a07c46; font-size: 12px; }
+  .card.back { background: repeating-linear-gradient(45deg, #274a75 0 10px, #1b3657 10px 20px);
+    border-color: #ffd98a; cursor: default; width: 104px; height: 148px; }
+  .card.back:hover { transform: none; }
+  .card.back .suit { color: #ffd98a; margin-top: 34px; }
+  .mini { width: 104px; height: 148px; } .mini .suit { font-size: 28px; } .mini h3 { font-size: 14px; }
+  .mini p { font-size: 12px; }
+  #controls { text-align: center; margin-top: 10px; }
+  button { font-family: inherit; font-size: 17px; padding: 10px 26px; margin: 0 6px; cursor: pointer;
+    border-radius: 24px; border: 1px solid #ffd98a; background: #7a4a16; color: #ffe9b8; }
+  button:hover { background: #96600f; } button:disabled { opacity: .4; cursor: default; }
+  #energy { font-size: 20px; color: #ffe9a8; letter-spacing: 3px; }
+  .keys { text-align: center; color: #7e97b8; font-size: 13px; margin-top: 12px; }
+  .screen { text-align: center; padding: 70px 20px; }
+  .screen h2 { font-size: 58px; letter-spacing: 8px; color: #ffd98a; text-shadow: 0 0 30px rgba(255,190,80,.5); }
+  .screen p { color: #c8d8ee; font-size: 19px; line-height: 1.6; max-width: 640px; margin: 18px auto; }
+  .rules { display: flex; justify-content: center; gap: 14px; margin: 22px 0; flex-wrap: wrap; }
+  .rules div { background: rgba(10,22,40,.72); border: 1px solid #3d5a80; border-radius: 12px;
+    padding: 12px 18px; font-size: 15px; color: #d8e4f4; max-width: 250px; }
+</style>
+</head>
+<body>
+<div class="beam" id="beamL"></div><div class="beam" id="beamR"></div><div id="sea"></div>
+<div id="wrap"></div>
+<script>
+'use strict';
+/* Lanternfall — The Keeper's Duel.
+   You keep the last lighthouse on a drowning coast. Each night the Storm
+   Warden rows in to snuff your lamp, and the only weapons either of you
+   carries are cards: flame to strike, wave to guard, leaf to mend, star
+   to bend the draw. Spend oil (energy) to play cards from your hand,
+   then end your turn and weather the Warden's hand. First light to go
+   out loses. Fully offline, one file, keyboard and mouse. */
+
+const SUITS = { flame: '🔥', wave: '🌊', leaf: '🍃', star: '⭐' };
+const DECK = [
+  // name, suit, cost, text, effect
+  ['Ember Jab',    'flame', 1, 'Deal 4 damage.',                 s => hit(s.foe, 4)],
+  ['Oil Flare',    'flame', 2, 'Deal 7 damage.',                 s => hit(s.foe, 7)],
+  ['Beacon Blast', 'flame', 3, 'Deal 11 damage.',                s => hit(s.foe, 11)],
+  ['Salt Shield',  'wave',  1, 'Gain 5 shield.',                 s => gain(s.me, 5)],
+  ['Tide Wall',    'wave',  2, 'Gain 9 shield.',                 s => gain(s.me, 9)],
+  ['Undertow',     'wave',  2, 'Deal 3 damage, gain 4 shield.',  s => { hit(s.foe, 3); gain(s.me, 4); }],
+  ['Wick Trim',    'leaf',  1, 'Restore 4 light.',               s => heal(s.me, 4)],
+  ['Dawn Tea',     'leaf',  2, 'Restore 8 light.',               s => heal(s.me, 8)],
+  ['Second Wind',  'leaf',  2, 'Restore 5, draw a card.',        s => { heal(s.me, 5); draw(s.me, 1); }],
+  ['Star Chart',   'star',  1, 'Draw 2 cards.',                  s => draw(s.me, 2)],
+  ['Falling Star', 'star',  2, 'Deal 5 damage, draw a card.',    s => { hit(s.foe, 5); draw(s.me, 1); }],
+  ['Full Moon',    'star',  3, 'Gain 6 shield, restore 6.',      s => { gain(s.me, 6); heal(s.me, 6); }],
+];
+const MAXHP = 26;
+let S = null;           // whole game state
+let audio = null;
+function beep(freq, dur = 0.12, type = 'sine') {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur);
+  } catch (e) { /* silence is fine at sea */ }
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fighter(name, title, face) {
+  return { name, title, face, hp: MAXHP, shield: 0, energy: 3,
+           deck: shuffle([...DECK, ...DECK]), hand: [], discard: [] };
+}
+function draw(f, n) {
+  for (let i = 0; i < n; i++) {
+    if (!f.deck.length) { f.deck = shuffle(f.discard); f.discard = []; }
+    if (f.deck.length && f.hand.length < 7) f.hand.push(f.deck.pop());
+  }
+}
+function hit(f, n) { const absorbed = Math.min(f.shield, n); f.shield -= absorbed; f.hp -= (n - absorbed); }
+function gain(f, n) { f.shield += n; }
+function heal(f, n) { f.hp = Math.min(MAXHP, f.hp + n); }
+
+function newGame(pose) {
+  S = { me: fighter('You, the Keeper', 'last light on the drowning coast', '🗼'),
+        foe: fighter('The Storm Warden', 'rows in nightly to snuff your lamp', '🌩️'),
+        turn: 1, phase: 'title', msg: '', log: '', played: [] };
+  draw(S.me, 5); draw(S.foe, 5);
+  if (pose === 'play') {           // dossier pose: mid-duel, both hands live
+    S.phase = 'play'; S.turn = 4; S.me.hp = 19; S.me.shield = 5; S.me.energy = 2;
+    S.foe.hp = 14; S.foe.shield = 3;
+    S.me.hand = [DECK[1], DECK[4], DECK[7], DECK[10], DECK[0]];
+    S.played = [DECK[5]];
+    S.msg = 'Undertow drags the Warden back — your move, Keeper.';
+    S.log = 'Turn 4 · the Warden played Salt Shield, then Ember Jab.';
+  } else if (pose === 'win' || pose === 'lose') {
+    S.phase = pose; S.turn = 9; S.foe.hp = pose === 'win' ? 0 : 11; S.me.hp = pose === 'win' ? 9 : 0;
+  }
+  render();
+}
+function playCard(i) {
+  if (S.phase !== 'play') return;
+  const card = S.me.hand[i];
+  if (!card || card[2] > S.me.energy) { beep(160, 0.15, 'square'); return; }
+  S.me.energy -= card[2];
+  S.me.hand.splice(i, 1); S.me.discard.push(card); S.played = [card];
+  card[4](S); beep(card[1] === 'flame' ? 520 : 380);
+  S.msg = `You play ${card[0]}.`;
+  if (checkEnd()) return;
+  render();
+}
+function endTurn() {
+  if (S.phase !== 'play') return;
+  S.phase = 'foe'; S.msg = 'The Warden rows closer…'; render();
+  setTimeout(foeTurn, 650);
+}
+function foeTurn() {
+  // The Warden's simple brain: mend when hurt, guard when bare, else strike
+  // with the priciest card it can afford. Deterministic enough to learn.
+  const f = S.foe; f.energy = Math.min(3 + Math.floor(S.turn / 3), 6); f.shield = 0;
+  const playedNames = [];
+  let guard = 0;
+  while (guard++ < 8) {
+    const afford = f.hand.map((c, i) => [c, i]).filter(([c]) => c[2] <= f.energy);
+    if (!afford.length) break;
+    afford.sort((a, b) => {
+      const score = c => (f.hp <= 9 && c[1] === 'leaf' ? 9 : 0) +
+                         (f.shield === 0 && c[1] === 'wave' ? 5 : 0) + c[2];
+      return score(b[0]) - score(a[0]);
+    });
+    const [card, i] = afford[0];
+    f.energy -= card[2]; f.hand.splice(i, 1); f.discard.push(card);
+    // Effects are written from the player's seat; swap seats for the Warden.
+    card[4]({ me: f, foe: S.me }); playedNames.push(card[0]);
+    if (S.me.hp <= 0) break;
+  }
+  draw(f, Math.max(0, 5 - f.hand.length));
+  S.log = `Turn ${S.turn} · the Warden played ${playedNames.join(', ') || 'nothing — the sea took its cards'}.`;
+  if (checkEnd()) return;
+  S.turn++; S.me.shield = 0;
+  S.me.energy = Math.min(3 + Math.floor(S.turn / 3), 6);
+  draw(S.me, Math.max(0, 5 - S.me.hand.length));
+  S.phase = 'play'; S.msg = 'Dawn is still far. Your move, Keeper.';
+  beep(440); render();
+}
+function checkEnd() {
+  if (S.foe.hp <= 0) { S.phase = 'win'; beep(880, 0.4); render(); return true; }
+  if (S.me.hp <= 0) { S.phase = 'lose'; beep(140, 0.5, 'triangle'); render(); return true; }
+  return false;
+}
+function cardHtml(card, i, mini) {
+  const dim = !mini && card[2] > S.me.energy ? ' dim' : '';
+  const click = mini ? '' : ` onclick="playCard(${i})"`;
+  return `<div class="card${mini ? ' mini' : ''}${dim}"${click}>
+    <div class="cost">${card[2]}</div><div class="suit">${SUITS[card[1]]}</div>
+    <h3>${card[0]}</h3><p>${card[3]}</p>${mini ? '' : `<div class="key">key ${i + 1}</div>`}</div>`;
+}
+function fighterHtml(f, mine) {
+  const pct = Math.max(0, Math.round(100 * f.hp / MAXHP));
+  return `<div class="fighter"><div class="face">${f.face}</div>
+    <div class="who"><b>${f.name}</b><span>${f.title}</span></div>
+    <div class="bar${mine ? ' mine' : ''}"><i style="width:${pct}%"></i></div>
+    <div class="hp">♥ ${Math.max(0, f.hp)} / ${MAXHP}</div>
+    <div class="shield">${f.shield ? '🛡️ ' + f.shield + ' shield' : ''}</div></div>`;
+}
+function render() {
+  const w = document.getElementById('wrap');
+  if (S.phase === 'title') {
+    w.innerHTML = `<div class="screen"><h2>LANTERNFALL</h2>
+      <p><i>The Keeper's Duel.</i> You keep the last lighthouse on a drowning
+      coast. Every night the Storm Warden rows in to snuff your lamp — and the
+      only weapons either of you carries are cards.</p>
+      <div class="rules">
+        <div>🔥 <b>Flame</b> strikes · 🌊 <b>Wave</b> guards<br>🍃 <b>Leaf</b> mends · ⭐ <b>Star</b> bends the draw</div>
+        <div>Spend <b>oil</b> ◆ to play cards, then end your turn and weather the Warden's hand.</div>
+        <div>Shield soaks damage first. First light to reach <b>♥ 0</b> goes out.</div>
+      </div>
+      <button onclick="S.phase='play';S.msg='The Warden rows in. Your move, Keeper.';render()">Light the lamp — begin</button>
+      <div class="keys">Mouse: click a card · Keys: 1–7 play · Space end turn · R restart</div></div>`;
+    return;
+  }
+  if (S.phase === 'win' || S.phase === 'lose') {
+    const win = S.phase === 'win';
+    w.innerHTML = `<h1>LANTERNFALL</h1><div class="sub">The Keeper's Duel · night ${S.turn}</div>
+      ${fighterHtml(S.foe, false)}<div style="height:12px"></div>${fighterHtml(S.me, true)}
+      <div class="screen" style="padding:36px 20px">
+      <h2>${win ? '🌅 DAWN BREAKS' : '🌑 THE LAMP GOES OUT'}</h2>
+      <p>${win ? 'The Warden rows home empty-handed, and somewhere beyond the reef a ship finds the channel by your light. The coast keeps its Keeper one more night.'
+               : 'Salt water hisses over the wick. But keepers are stubborn folk — trim the wick, refill the oil, and light it again tomorrow.'}</p>
+      <button onclick="newGame();S.phase='play';S.msg='The Warden rows in. Your move, Keeper.';render()">Play another night</button></div>`;
+    return;
+  }
+  const foeBacks = S.foe.hand.map(() => `<div class="card back"><div class="suit">🗼</div></div>`).join('');
+  w.innerHTML = `<h1>LANTERNFALL</h1>
+    <div class="sub">The Keeper's Duel · night ${S.turn} · your deck ${S.me.deck.length} · Warden's deck ${S.foe.deck.length}</div>
+    ${fighterHtml(S.foe, false)}
+    <div class="hand" style="margin:8px 0 0">${foeBacks}</div>
+    <div id="table"><div id="played">${S.played.map(c => cardHtml(c, 0, true)).join('')}</div>
+      <div id="msg">${S.msg}</div><div id="log">${S.log}</div></div>
+    ${fighterHtml(S.me, true)}
+    <div class="hand">${S.me.hand.map((c, i) => cardHtml(c, i, false)).join('')}</div>
+    <div id="controls"><span id="energy">oil ${'◆'.repeat(S.me.energy)}${'◇'.repeat(Math.max(0, 6 - S.me.energy))}</span>
+      <button onclick="endTurn()" ${S.phase !== 'play' ? 'disabled' : ''}>End turn ▸</button>
+      <button onclick="newGame()">Restart</button></div>
+    <div class="keys">Mouse: click a card to play it · Keys: 1–7 play · Space end turn · R restart</div>`;
+}
+document.addEventListener('keydown', e => {
+  if (e.key >= '1' && e.key <= '7') playCard(Number(e.key) - 1);
+  else if (e.key === ' ') { e.preventDefault(); endTurn(); }
+  else if (e.key === 'r' || e.key === 'R') newGame();
+});
+const pose = new URLSearchParams(location.search).get('shot');
+newGame(['play', 'win', 'lose'].includes(pose) ? pose : null);
+</script>
+</body>
+</html>
